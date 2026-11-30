@@ -81,6 +81,7 @@ public class ConfigUpgradeTests
         Assert.Equal("#FF0000", json["DiscordNameColor"]!.Value<string>());
         Assert.False(json["IgnoreOtherBots"]!.Value<bool>());
         Assert.True(json["EscapeMarkdown"]!.Value<bool>());
+        Assert.True(json["GameTimestamps"]!.Value<bool>());
         Assert.Empty((JArray)json["IgnoredDiscordUserIds"]!);
 
         var relay = (JObject)json["Relay"]!;
@@ -131,7 +132,7 @@ public class ConfigUpgradeTests
             new[]
             {
                 "ConfigVersion", "DiscordToken", "ChatChannelId", "SystemChannelId", "DiscordNameColor",
-                "IgnoreOtherBots", "IgnoredDiscordUserIds", "EscapeMarkdown", "Relay", "MyNote",
+                "IgnoreOtherBots", "IgnoredDiscordUserIds", "EscapeMarkdown", "GameTimestamps", "Relay", "MyNote",
             },
             json.Properties().Select(p => p.Name));
         Assert.Equal(

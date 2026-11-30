@@ -100,3 +100,18 @@ Use `/nexttempstorm` (it has a "start next storm now" subcommand; check the exac
 | 7.1 | Run without thebasics installed | Works; at most one info log line | ADR 0002 |
 | 7.2 | thebasics `UseGeneralChannelAsProximityChat: true` | Relay from General disabled, one clear warning | 01 Data flow, #14 |
 | 7.3 | thebasics installed, `UseGeneralChannelAsProximityChat: false` | Relay from General on; one info line naming thebasics' Proximity chat group ID (not 0); Proximity chat not relayed | #7, #14 |
+
+## 8. Game time on Discord (decision #53)
+
+Note the in-game date and time before each check.
+
+| # | Do | Expect | Proves |
+|---|---|---|---|
+| 8.1 | Say something in General | Discord: `` `{day} {Month} {HH:mm}` **Name:** text ``, matching the in-game calendar to within a minute or two | #53 🧪 |
+| 8.2 | Join, die, and restart the server | Join, death, start and stop lines all start with the time box, outside the `***…***` | #53 🧪 |
+| 8.3 | Set `GameTimestamps: false`, restart, chat and join | Lines look exactly as in 1.0.0, with no box | #53 |
+| 8.4 | Start with a version-1 `grugbot.json` (copy one from 1.0.0) | File rewritten with `ConfigVersion: 2` and `GameTimestamps: true` after `EscapeMarkdown`; every other value kept | #28, #53 🧪 |
+| 8.5 | Block Discord, chat, wait a few in-game hours, unblock | Saved lines show the time they were said, not the time they were posted | #53 |
+| 8.6 | Say several lines within a second | One Discord message, each line with its own box | #53 |
+| 8.7 | Look in game after 8.1 | General shows no timestamp | #53 |
+| 8.8 | Pass midnight and a month boundary (fast-forward with `/time`) | Hour rolls to `00:xx`; day 1 of the next month shows | #53 🧪 |

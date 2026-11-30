@@ -2,6 +2,7 @@ using System;
 using GrugBot.Core.Config;
 using GrugBot.Core.Formatting;
 using GrugBot.Core.Lifecycle;
+using GrugBot.Core.Time;
 using Newtonsoft.Json.Linq;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
@@ -107,7 +108,9 @@ public sealed class GrugBotModSystem : ModSystem
     private void StartRelay(ICoreServerAPI api, ILogger log, ResolvedToken token, GrugBotConfig config)
     {
         _runState = new ServerRunState();
-        _discord = new DiscordConnection(log, token, config.ChatChannelId, config.SystemChannelId);
+        // Off posts lines exactly as before timestamps were added (test plan 8.3).
+        Func<GameTime>? gameClock = config.GameTimestamps ? () => GameClock.Now(api.World.Calendar) : null;
+        _discord = new DiscordConnection(log, token, config.ChatChannelId, config.SystemChannelId, gameClock);
         _generalChat = new GeneralChatListener(api, log, _discord, config.EscapeMarkdown);
         _generalChat.Subscribe();
 

@@ -24,6 +24,13 @@ public class GrugBotConfigTests
             "Relay.DiscordToGame", "Relay.Joins", "Relay.Leaves", "Relay.Deaths", "Relay.ServerStartStop",
             "Relay.TemporalStorms",
         },
+        [2] = new[]
+        {
+            "ConfigVersion", "DiscordToken", "ChatChannelId", "SystemChannelId", "DiscordNameColor",
+            "IgnoreOtherBots", "IgnoredDiscordUserIds", "EscapeMarkdown", "GameTimestamps",
+            "Relay.DiscordToGame", "Relay.Joins", "Relay.Leaves", "Relay.Deaths", "Relay.ServerStartStop",
+            "Relay.TemporalStorms",
+        },
     };
 
     [Fact]
@@ -50,7 +57,7 @@ public class GrugBotConfigTests
     {
         var config = new GrugBotConfig();
 
-        Assert.Equal(1, config.ConfigVersion);
+        Assert.Equal(2, config.ConfigVersion);
         Assert.Equal("", config.DiscordToken);
         Assert.Equal(0UL, config.ChatChannelId);
         Assert.Equal(0UL, config.SystemChannelId);
@@ -58,6 +65,7 @@ public class GrugBotConfigTests
         Assert.True(config.IgnoreOtherBots);
         Assert.Empty(config.IgnoredDiscordUserIds);
         Assert.False(config.EscapeMarkdown);
+        Assert.True(config.GameTimestamps);
         Assert.True(config.Relay.DiscordToGame);
         Assert.True(config.Relay.Joins);
         Assert.True(config.Relay.Leaves);
@@ -75,7 +83,7 @@ public class GrugBotConfigTests
             new[]
             {
                 "ConfigVersion", "DiscordToken", "ChatChannelId", "SystemChannelId", "DiscordNameColor",
-                "IgnoreOtherBots", "IgnoredDiscordUserIds", "EscapeMarkdown", "Relay",
+                "IgnoreOtherBots", "IgnoredDiscordUserIds", "EscapeMarkdown", "GameTimestamps", "Relay",
             },
             json.Properties().Select(p => p.Name));
 
