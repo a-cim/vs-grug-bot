@@ -78,7 +78,7 @@ grug-bot/
 
 ```jsonc
 {
-  "ConfigVersion": 1,
+  "ConfigVersion": 2,
   "DiscordToken": "",            // ⚠ secret; GRUGBOT_DISCORD_TOKEN env var wins if set (#27)
   "ChatChannelId": 0,            // General <-> this channel
   "SystemChannelId": 0,          // 0 = use ChatChannelId (th3essentials' default, matches the screenshot)
@@ -86,6 +86,7 @@ grug-bot/
   "IgnoreOtherBots": true,
   "IgnoredDiscordUserIds": [],
   "EscapeMarkdown": false,
+  "GameTimestamps": true,        // `3 May 14:32` in front of every Discord line (#53; config version 2)
   "Relay": { "DiscordToGame": true, "Joins": true, "Leaves": true, "Deaths": true, "ServerStartStop": true, "TemporalStorms": true }
 }
 ```

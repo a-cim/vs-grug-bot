@@ -39,7 +39,7 @@ All settings live in `ModConfig/grugbot.json`. Changes take effect after a resta
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `ConfigVersion` | `1` | Used by grug-bot to upgrade the file. Don't change it. |
+| `ConfigVersion` | `2` | Used by grug-bot to upgrade the file. Don't change it. |
 | `DiscordToken` | `""` | The bot token, used only when `GRUGBOT_DISCORD_TOKEN` isn't set. Treat the file as secret if you fill this in. |
 | `ChatChannelId` | `0` | The Discord channel paired with General. `0` means not set up. |
 | `SystemChannelId` | `0` | The channel for system messages (start/stop, joins, leaves, deaths, storms). `0` uses the chat channel. |
@@ -47,6 +47,7 @@ All settings live in `ModConfig/grugbot.json`. Changes take effect after a resta
 | `IgnoreOtherBots` | `true` | Ignore messages from other bots in the chat channel. Webhooks and grug-bot's own posts are always ignored. |
 | `IgnoredDiscordUserIds` | `[]` | Discord user IDs whose messages are never relayed to the game. |
 | `EscapeMarkdown` | `false` | When on, `*`, `_` and other Markdown in game chat show literally in Discord instead of formatting. |
+| `GameTimestamps` | `true` | Start every Discord line with the in-game date and time, like `` `3 May 14:32` ``. Discord only. |
 | `Relay.DiscordToGame` | `true` | Relay messages from the chat channel into General. |
 | `Relay.Joins` / `Relay.Leaves` | `true` | Post when players join or leave. |
 | `Relay.Deaths` | `true` | Post player deaths (also off when the world's `disableDeathMessages` is on). |

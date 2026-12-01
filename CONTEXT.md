@@ -66,3 +66,7 @@ The Discord channel that receives system messages. It is the chat channel unless
 **System message**:
 The bold-italic Discord line grug-bot posts for a server event.
 _Avoid_: system line, notice, announcement
+
+**Game time**:
+The date and time on the game's calendar, shown at the start of each Discord line, like `` `3 May 14:32` ``. Not the real-world time, which Discord shows itself.
+_Avoid_: timestamp (alone), server time

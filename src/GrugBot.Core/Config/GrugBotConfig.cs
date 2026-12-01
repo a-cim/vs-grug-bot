@@ -20,7 +20,7 @@ public sealed class GrugBotConfig
     /// files already at the current version are never rewritten, so without a bump existing files never get the change
     /// (issue #14). A test in <c>GrugBotConfigTests</c> fails until you do.
     /// </summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     public const string DefaultDiscordNameColor = "#7289DA";
 
@@ -45,6 +45,12 @@ public sealed class GrugBotConfig
     public List<ulong> IgnoredDiscordUserIds { get; set; } = new();
 
     public bool EscapeMarkdown { get; set; }
+
+    /// <summary>
+    /// Starts every Discord line with the in-game date and time, like <c>`3 May 14:32`</c> (decision #53).
+    /// Discord only; added in config version 2.
+    /// </summary>
+    public bool GameTimestamps { get; set; } = true;
 
     public RelayConfig Relay { get; set; } = new();
 
