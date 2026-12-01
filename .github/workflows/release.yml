@@ -3,7 +3,7 @@
 # - Push a tag like v1.1.0 (matching "version" in src/GrugBot/modinfo.json): builds, tests and creates the
 #   "grug-bot 1.1.0" release with grugbot_1.1.0.zip attached.
 # - Run it by hand (Actions → Release → Run workflow): a dry run that builds the zip and attaches it to the run
-#   as an artifact, without releasing anything.
+#   as an artifact (the mod zip itself, not wrapped), without releasing anything.
 #
 # The mod compiles against the game's DLLs, which can't be redistributed, so the official Vintage Story server
 # archive is downloaded from Vintage Story's own CDN, used for the build only and cached between runs (one
@@ -77,12 +77,14 @@ jobs:
           VINTAGE_STORY: ${{ runner.temp }}/vintagestory
         run: dotnet publish src/GrugBot/GrugBot.csproj --configuration Release
 
+      # archive: false uploads the zip as it is. Otherwise GitHub wraps it in a zip of its own, and the download is
+      # a zip inside a zip. The artifact is then named after the file: grugbot_<version>.zip.
       - name: Attach the zip to this run (dry run)
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v7
         with:
-          name: grugbot_${{ steps.mod.outputs.version }}
           path: dist/grugbot_${{ steps.mod.outputs.version }}.zip
+          archive: false
           if-no-files-found: error
 
       - name: Create the GitHub Release
