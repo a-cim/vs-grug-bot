@@ -13,6 +13,7 @@ using GrugBot.Core.Formatting;
 using GrugBot.Core.Logging;
 using GrugBot.Core.Players;
 using GrugBot.Core.Sending;
+using GrugBot.Core.Time;
 using ILogger = Vintagestory.API.Common.ILogger;
 
 namespace GrugBot;
@@ -68,6 +69,13 @@ public sealed class DiscordConnection : IDisposable
     private readonly ResolvedToken _token;
     private readonly DiscordSocketClient _client;
     private readonly DiscordOutbox _outbox;
+
+    // Reads the in-game time for the timestamp at the start of each line, or null when GameTimestamps is off (decision #53).
+    private readonly Func<GameTime>? _gameClock;
+
+    // 1 once reading the game time has failed, so the warning is logged only once.
+    private int _gameClockFailed;
+
     private readonly CancellationTokenSource _stopping = new();
 
     // One drain at a time: the send loop's tick and the shutdown flush never post the same channel at once,
@@ -108,7 +116,11 @@ public sealed class DiscordConnection : IDisposable
     public ulong? BotUserId => _client.CurrentUser?.Id;
 
     /// <param name="systemChannelId">The <c>SystemChannelId</c> setting: 0 sends system messages to the chat channel.</param>
-    public DiscordConnection(ILogger log, ResolvedToken token, ulong chatChannelId, ulong systemChannelId)
+    /// <param name="gameClock">
+    /// Reads the in-game time, called on the game thread as each line is queued, so every line starts with
+    /// <c>`3 May 14:32`</c>; or <c>null</c> for no timestamps (<c>GameTimestamps</c> off, decision #53).
+    /// </param>
+    public DiscordConnection(ILogger log, ResolvedToken token, ulong chatChannelId, ulong systemChannelId, Func<GameTime>? gameClock)
     {
         if (token.Value is null)
         {
@@ -118,6 +130,7 @@ public sealed class DiscordConnection : IDisposable
         _log = log;
         _token = token;
         _outbox = new DiscordOutbox(chatChannelId, systemChannelId);
+        _gameClock = gameClock;
 
         _client = new DiscordSocketClient(new DiscordSocketConfig
         {
@@ -151,7 +164,7 @@ public sealed class DiscordConnection : IDisposable
             return;
         }
 
-        _outbox.EnqueueChat(line);
+        _outbox.EnqueueChat(Stamp(line));
     }
 
     /// <summary>
@@ -166,7 +179,35 @@ public sealed class DiscordConnection : IDisposable
             return;
         }
 
-        _outbox.EnqueueSystem(line);
+        _outbox.EnqueueSystem(Stamp(line));
+    }
+
+    /// <summary>
+    /// Puts the in-game time in front of <paramref name="line"/> when timestamps are on (decision #53). Called on the
+    /// game thread as the line is queued, so it's the time the event happened. If the time can't be read, that line
+    /// goes out without one (better no timestamp than a lost line); the first failure is logged, and later lines try
+    /// again, so a calendar that wasn't ready yet doesn't turn timestamps off for the whole run.
+    /// </summary>
+    private string Stamp(string line)
+    {
+        if (_gameClock is null)
+        {
+            return line;
+        }
+
+        try
+        {
+            return GameTimestamp.Prepend(_gameClock(), line);
+        }
+        catch (Exception e)
+        {
+            if (Interlocked.Exchange(ref _gameClockFailed, 1) == 0)
+            {
+                _log.Warning("grug-bot could not read the in-game time, so a Discord line was posted without its timestamp: {0}", e);
+            }
+
+            return line;
+        }
     }
 
     /// <summary>
