@@ -71,7 +71,24 @@ dotnet publish src/GrugBot/GrugBot.csproj -c Release   # writes dist/grugbot_<ve
 
 The version comes from `src/GrugBot/modinfo.json`.
 
-CI (`.github/workflows/ci.yml`) builds and tests `GrugBot.Core` only, on every push to `main` and every pull request. It can't build the mod project because the Vintage Story DLLs aren't available there, so build that locally before opening a PR.
+CI (`.github/workflows/ci.yml`) builds and tests `GrugBot.Core` only, on every push to `main` and every pull request. It doesn't build the mod project, so build that locally before opening a PR.
+
+### Releasing
+
+Releases are built on GitHub by `.github/workflows/release.yml`. It downloads the official Vintage Story server for the build only (cached between runs); no game files end up in the repo or the zip.
+
+1. Bump `"version"` in `src/GrugBot/modinfo.json` in a PR, and merge it.
+2. Tag the merge on `main` with the same version and push the tag:
+
+   ```sh
+   git switch main && git pull
+   git tag v1.1.0
+   git push origin v1.1.0
+   ```
+
+3. The workflow tests, builds `grugbot_1.1.0.zip` and creates the **grug-bot 1.1.0** release on the Releases page, with notes listing the merged PRs. If the tag doesn't match `modinfo.json`, it stops without releasing.
+
+To try the build without releasing, run the workflow by hand (**Actions → Release → Run workflow**); the zip is attached to the run. When the server moves to a new game version, update `VS_VERSION` at the top of the workflow.
 
 ## Credits
 

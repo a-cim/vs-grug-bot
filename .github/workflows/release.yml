@@ -1,0 +1,98 @@
+# Builds the mod zip and publishes it as a GitHub Release (decision #54).
+#
+# - Push a tag like v1.1.0 (matching "version" in src/GrugBot/modinfo.json): builds, tests and creates the
+#   "grug-bot 1.1.0" release with grugbot_1.1.0.zip attached.
+# - Run it by hand (Actions → Release → Run workflow): a dry run that builds the zip and attaches it to the run
+#   as an artifact, without releasing anything.
+#
+# The mod compiles against the game's DLLs, which can't be redistributed, so the official Vintage Story server
+# archive is downloaded from Vintage Story's own CDN, used for the build only and cached between runs (one
+# download per game version). build/Package.targets keeps every game DLL out of the zip (gotcha #3).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # The game version the mod is built against. Bump it with the game; the cache follows.
+  VS_VERSION: '1.22.7'
+
+jobs:
+  release:
+    name: Build and release the mod zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Read the mod version
+        id: mod
+        run: echo "version=$(jq -r .version src/GrugBot/modinfo.json)" >> "$GITHUB_OUTPUT"
+
+      # A tag that disagrees with modinfo.json would release a zip named after a different version.
+      - name: Check the tag matches modinfo.json
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.mod.outputs.version }}
+        run: |
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::Tag $TAG doesn't match modinfo.json version $VERSION. Tag v$VERSION instead, or bump modinfo.json first."
+            exit 1
+          fi
+
+      - name: Restore the cached Vintage Story server
+        id: vs-cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/vintagestory
+          key: vintagestory-server-${{ env.VS_VERSION }}
+
+      - name: Download the Vintage Story server
+        if: steps.vs-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/vintagestory"
+          curl --fail --silent --show-error --location \
+            "https://cdn.vintagestory.at/gamefiles/stable/vs_server_linux-x64_${VS_VERSION}.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/vintagestory"
+          test -f "$RUNNER_TEMP/vintagestory/VintagestoryAPI.dll"
+          test -f "$RUNNER_TEMP/vintagestory/Mods/VSSurvivalMod.dll"
+
+      - name: Test GrugBot.Core
+        run: dotnet test tests/GrugBot.Core.Tests --configuration Release
+
+      # Also runs the packaging checks (no game DLLs in the zip, required files present).
+      - name: Build the mod zip
+        env:
+          VINTAGE_STORY: ${{ runner.temp }}/vintagestory
+        run: dotnet publish src/GrugBot/GrugBot.csproj --configuration Release
+
+      - name: Attach the zip to this run (dry run)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: grugbot_${{ steps.mod.outputs.version }}
+          path: dist/grugbot_${{ steps.mod.outputs.version }}.zip
+          if-no-files-found: error
+
+      - name: Create the GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.mod.outputs.version }}
+        run: |
+          gh release create "$TAG" "dist/grugbot_${VERSION}.zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "grug-bot $VERSION" \
+            --generate-notes
