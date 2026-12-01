@@ -24,6 +24,7 @@ Use made-up names in any notes or screenshots kept in the repo (decision #31).
 | 1.6 | `ChatChannelId` points at a channel the bot can't see | Clear error naming the channel ID; no crash | |
 | 1.7 | Force a gateway reconnect (drop network briefly) | No second "Server started"; no doubled relays | gotcha #11 |
 | 1.8 | Check the zip contents | No `VintagestoryAPI.dll`, `Newtonsoft.Json.dll`, `0Harmony.dll`, `protobuf-net.dll`; `THIRD-PARTY-NOTICES.md` included | gotcha #3, #15 |
+| 1.9 | Join with a client that does **not** have grug-bot in its `Mods` folder | Joins with no prompt to download mods and no errors in the client log; chat relays as usual | #52 |
 
 ## 2. Game → Discord: chat
 

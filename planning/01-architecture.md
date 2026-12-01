@@ -50,7 +50,7 @@ grug-bot/
 └─ planning/            # this folder; export-ignored, never packaged
 ```
 
-`modinfo.json`: `"type": "code"`, `"modid": "grugbot"`, `"side": "server"`, depends on `"game": "1.22.0"`. **No dependency on thebasics.** Detection is at runtime.
+`modinfo.json`: `"type": "code"`, `"modid": "grugbot"`, `"side": "server"`, depends on `"game": "1.22.0"`. **No dependency on thebasics.** Detection is at runtime. grug-bot is **purely server-side** (decision #52): players never install it, and no feature may need a client part.
 
 ## Data flow
 

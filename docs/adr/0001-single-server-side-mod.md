@@ -6,3 +6,4 @@ Vintage Story has no network API for chat, so something has to run inside the se
 
 - A server crash produces no "server stopped" message. A separate bridge could have noticed the dropped socket.
 - The Discord token lives on the game server (see decision #27 in `planning/decisions.md` for how it's read).
+- The mod stays purely server-side: players never install it, and no later feature may add a client part (decision #52 in `planning/decisions.md`).
