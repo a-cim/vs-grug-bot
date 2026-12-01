@@ -107,7 +107,7 @@ Note the in-game date and time before each check.
 
 | # | Do | Expect | Proves |
 |---|---|---|---|
-| 8.1 | Say something in General | Discord: `` `{day} {Month} {HH:mm}` **Name:** text ``, matching the in-game calendar to within a minute or two | #53 🧪 |
+| 8.1 | Say something in General | Discord: `` `{day} {Mon} {HH:mm}` **Name:** text `` (month abbreviated: `Jan` … `Dec`), matching the in-game calendar to within a minute or two | #53 🧪 |
 | 8.2 | Join, die, and restart the server | Join, death, start and stop lines all start with the time box, outside the `***…***` | #53 🧪 |
 | 8.3 | Set `GameTimestamps: false`, restart, chat and join | Lines look exactly as in 1.0.0, with no box | #53 |
 | 8.4 | Start with a version-1 `grugbot.json` (copy one from 1.0.0) | File rewritten with `ConfigVersion: 2` and `GameTimestamps: true` after `EscapeMarkdown`; every other value kept | #28, #53 🧪 |

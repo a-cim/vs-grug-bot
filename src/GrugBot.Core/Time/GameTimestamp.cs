@@ -10,14 +10,14 @@ namespace GrugBot.Core.Time;
 /// </summary>
 public static class GameTimestamp
 {
-    // The game's own month names (EnumMonth). English, like the rest of grug-bot's Discord text.
+    // The game's months (EnumMonth), as English three-letter abbreviations, like the rest of grug-bot's Discord text.
     private static readonly string[] MonthNames =
     {
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December",
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     };
 
-    /// <summary>The timestamp on its own, backticks included: <c>`3 May 14:32`</c>, <c>`12 September 09:05`</c>.</summary>
+    /// <summary>The timestamp on its own, backticks included: <c>`3 May 14:32`</c>, <c>`12 Sep 09:05`</c>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The month isn't 1 to 12.</exception>
     public static string Format(GameTime time)
     {

@@ -17,8 +17,18 @@ public class GameTimestampTests
     [Fact]
     public void Pads_hours_and_minutes_but_not_the_day()
     {
-        Assert.Equal("`1 January 09:05`", GameTimestamp.Format(new GameTime(1, 1, 9, 5)));
-        Assert.Equal("`12 December 00:00`", GameTimestamp.Format(new GameTime(12, 12, 0, 0)));
+        Assert.Equal("`1 Jan 09:05`", GameTimestamp.Format(new GameTime(1, 1, 9, 5)));
+        Assert.Equal("`12 Dec 00:00`", GameTimestamp.Format(new GameTime(12, 12, 0, 0)));
+    }
+
+    [Theory]
+    [InlineData(1, "Jan")]
+    [InlineData(6, "Jun")]
+    [InlineData(9, "Sep")]
+    [InlineData(12, "Dec")]
+    public void Abbreviates_the_month_to_three_letters(int month, string abbreviation)
+    {
+        Assert.Equal("`1 " + abbreviation + " 12:00`", GameTimestamp.Format(new GameTime(1, month, 12, 0)));
     }
 
     [Fact]
